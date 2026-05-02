@@ -25,11 +25,13 @@ You describe what happened in plain English. The agent:
 
 See [`DEMO.md`](DEMO.md) for the 60-second walkthrough. Three back-to-back scenarios — each takes a different retrieval path and produces a different letter.
 
-**Screenshots (STEP 4):** capture the three commands above and save them as `docs/screenshots/demo-visa.png`, `demo-mrs.png`, and `demo-s75.png` — see [`docs/screenshots/README.md`](docs/screenshots/README.md). Uncomment the image lines in this section once the files exist.
+**Screenshots:** saved as `docs/screenshots/ask1.png`, `ask2.png`, `ask3.png` (see [`docs/screenshots/README.md`](docs/screenshots/README.md)).
 
-<!-- ![Visa chargeback demo](docs/screenshots/demo-visa.png) -->
-<!-- ![PSR MRS demo](docs/screenshots/demo-mrs.png) -->
-<!-- ![Section 75 demo](docs/screenshots/demo-s75.png) -->
+![Visa chargeback — ask1](docs/screenshots/ask1.png)
+
+![PSR MRS — ask2](docs/screenshots/ask2.png)
+
+![Section 75 — ask3](docs/screenshots/ask3.png)
 
 ## How to run
 
