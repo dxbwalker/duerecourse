@@ -17,6 +17,11 @@ You must return ONE of these routes based on the scenario:
 - PSR_MRS    → bank transfer (Faster Payments) sent by the consumer to a fraudster (so-called Authorised Push Payment fraud). The Mandatory Reimbursement Scheme applies.
 - UNCLEAR    → not enough information to classify confidently.
 
+UK tie-breakers (use when the scenario fits multiple patterns but one is clearly primary):
+- Paid in a **shop / in person** with a **card** for **goods** that did **not arrive**, and the user did **not** say Mastercard or bank transfer → **VISA_CB**, `channel`=`card_present`, `scheme`=`visa`.
+- **Bank transfer / Faster Payments** to someone who vanished (builder, investment scam, etc.) → **PSR_MRS** (not card chargeback).
+- **Credit card** purchase roughly **£100–£30,000** + supplier **breach or collapse** → **SECTION_75** (not chargeback unless only debit card is involved).
+
 You MUST return valid JSON of this exact shape (no extra fields):
 
 {

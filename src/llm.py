@@ -8,9 +8,11 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 
 import boto3
+from botocore.exceptions import ClientError
 import requests
 from anthropic import Anthropic
 
@@ -81,14 +83,23 @@ def claude_bedrock(
         "system": system or "You are a precise assistant.",
         "messages": [{"role": "user", "content": prompt}],
     }
-    resp = _bedrock().invoke_model(
-        modelId=cfg.bedrock_model_id,
-        body=json.dumps(body),
-        contentType="application/json",
-        accept="application/json",
-    )
-    payload = json.loads(resp["body"].read())
-    return payload["content"][0]["text"]
+    for attempt in range(6):
+        try:
+            resp = _bedrock().invoke_model(
+                modelId=cfg.bedrock_model_id,
+                body=json.dumps(body),
+                contentType="application/json",
+                accept="application/json",
+            )
+            payload = json.loads(resp["body"].read())
+            return payload["content"][0]["text"]
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code", "")
+            if code == "ThrottlingException" and attempt < 5:
+                time.sleep(min(8.0, 1.5 * (2**attempt)))
+                continue
+            raise
+    raise RuntimeError("Bedrock invoke exhausted retries")
 
 
 # ─────────────────────────────────────────────────────────────────────────

@@ -21,6 +21,14 @@ def _optional(name: str, default: str = "") -> str:
     return os.environ.get(name, default)
 
 
+def _s3_bucket_name(raw: str) -> str:
+    """Accept either `bucket` or `s3://bucket` in S3_BUCKET."""
+    s = (raw or "").strip()
+    if s.lower().startswith("s3://"):
+        s = s[5:].split("/", 1)[0]
+    return s
+
+
 @dataclass(frozen=True)
 class Config:
     # MongoDB
@@ -72,7 +80,7 @@ class Config:
             langsmith_project=_optional("LANGSMITH_PROJECT", "duerecourse"),
             elevenlabs_api_key=_optional("ELEVENLABS_API_KEY"),
             elevenlabs_voice_id=_optional("ELEVENLABS_VOICE_ID"),
-            s3_bucket=_optional("S3_BUCKET"),
+            s3_bucket=_s3_bucket_name(_optional("S3_BUCKET")),
             s3_region=_optional("S3_REGION", "us-east-1"),
         )
 
