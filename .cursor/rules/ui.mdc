@@ -1,0 +1,45 @@
+---
+description: UI is a protected concern — keep the demo "sexy"
+alwaysApply: true
+---
+
+The 60-second live demo is 45% of the score. The terminal UI is the demo. Treat it as production output, not console logs.
+
+## Visual contract
+
+- `src/ui.py` is the **only** place that defines colours, glyphs, panel styles, or text formatting.
+- `src/cli.py` orchestrates only — never inline a colour, an emoji, or a panel definition there.
+- Every command starts with `ui.banner()` and ends with `ui.footer()`.
+- Every output respects the brand palette in `src/ui.py` (PRIMARY, ACCENT, GOLD, MUTED, SUCCESS, WARN, INK).
+- Letters are rendered with `rich.markdown.Markdown` so headings/bold/dates render. Do not strip markdown.
+
+## Pipeline animation
+
+- The `dr ask` command MUST stream LangGraph updates and animate the `ui.Pipeline` display so the judges see each node light up live. Do **not** `graph.invoke()` then dump output — that loses the wow.
+- Each completed node shows a one-line summary via `_summarise_node()` (route, k, chunk count, word count, case id). Keep summaries short and punchy.
+
+## Route badge
+
+- The classified route MUST appear as a coloured badge using `ui.route_badge()`. Every route has its own colour:
+    - `VISA_CB`    → Visa blue
+    - `MC_CB`      → Mastercard orange
+    - `SECTION_75` → statute purple
+    - `PSR_MRS`    → regulator teal
+    - `UNCLEAR`    → muted
+- The badge colour also drives the route panel border. This is how judges see "different routes, different paths" without us narrating it.
+
+## Stretch — Textual TUI (only if H+3:30 has 30+ min)
+
+If we have margin, port the result view to a small Textual app at `src/tui.py` so the demo can show a single static dashboard rather than scrolling output. Skip otherwise.
+
+## Forbidden in user-facing output
+
+- ❌ Bare `print()`. Use `console.print()` from `src/ui.py`'s `Console`.
+- ❌ Stack traces dumped to the user. Catch and render via `[ACCENT]✗ {message}[/ACCENT]`.
+- ❌ ANSI codes hard-coded as strings. Use rich styles.
+- ❌ Emoji as the *only* visual signal — always pair with a rich style.
+- ❌ The word "DEBUG", "TODO", or "XXX" in any user-facing text.
+
+## Demo-recording rule
+
+When recording the 60-second Loom: terminal at ≥18pt, dark theme, true-colour-capable terminal (iTerm2 with 24-bit colour, or Ghostty). Test the demo in the recording terminal first — colours can shift between terminals.

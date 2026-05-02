@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# uv
+uv.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# DueRecourse — never commit private corpus
+private_corpus/*
+!private_corpus/.gitkeep
+!private_corpus/README.md
+
+# Recordings / artefacts
+*.mov
+*.mp4
+*.webm
+demo_recordings/
+
+# Local cache
+.cache/
+.langsmith/

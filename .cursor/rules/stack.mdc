@@ -1,0 +1,43 @@
+---
+description: Stack rules for DueRecourse
+alwaysApply: true
+---
+
+## Stack — do not deviate
+
+- **Language:** Python 3.12
+- **Package manager:** `uv`. All deps in `pyproject.toml`. No `pip install` ad-hoc.
+- **Orchestration:** LangGraph 5-node graph with `MongoDBSaver` checkpointer.
+- **Persistence:** MongoDB Atlas, collections `corpus_chunks`, `cases`, `lg_checkpoints`.
+- **Vector search:** Atlas Vector Search index on `corpus_chunks.embedding` (1024 dims, cosine, with a `route` filter field).
+- **Embeddings:** Voyage AI `voyage-3` (1024 dims).
+- **LLMs:**
+  - **Classification** → Fireworks AI, `accounts/fireworks/models/llama-v3p1-8b-instruct`, JSON mode.
+  - **Reranking** → Anthropic Claude (direct API).
+  - **Drafting** → AWS Bedrock, Anthropic Claude on Bedrock.
+- **Tracing:** LangSmith, project `duerecourse`.
+- **CLI:** `click` + `rich`. NO web frontend. NO FastAPI. NO Docker.
+
+## Code conventions
+
+- All MongoDB writes go through `src/db.py` — no raw `pymongo` calls elsewhere.
+- All LLM calls go through `src/llm.py` — provides `claude_anthropic()`, `claude_bedrock()`, `fireworks_classify()`. Don't import `anthropic`/`boto3`/`requests` for LLMs anywhere else.
+- All embedding calls go through `src/embeddings.py`.
+- Prompts live in `src/prompts.py` as module-level constants. Don't inline f-strings of prompts in node code.
+- Pydantic models for any structured LLM output.
+- Use `rich.console.Console` for all CLI rendering. No bare `print()`.
+
+## Forbidden
+
+- Don't import `langchain` directly unless via the LangGraph or LangSmith path.
+- Don't add a frontend (Next.js, Streamlit, Flask, FastAPI). The CLI is the demo.
+- Don't add Docker / docker-compose. The user runs locally.
+- Don't add CI/GitHub Actions.
+- Don't introduce a database other than MongoDB Atlas.
+
+## Naming
+
+- Python: `snake_case` for functions and variables, `PascalCase` for classes.
+- Mongo collections: `snake_case`.
+- Env vars: `SCREAMING_SNAKE_CASE`.
+- LangGraph nodes: short verbs (`classify`, `retrieve`, `draft`, `persist`).
