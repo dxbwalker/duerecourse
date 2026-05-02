@@ -19,6 +19,7 @@ build/
 uv.lock
 
 # IDE
+.cursor/
 .vscode/
 .idea/
 *.swp
