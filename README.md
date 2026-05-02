@@ -25,6 +25,12 @@ You describe what happened in plain English. The agent:
 
 See [`DEMO.md`](DEMO.md) for the 60-second walkthrough. Three back-to-back scenarios — each takes a different retrieval path and produces a different letter.
 
+**Screenshots (STEP 4):** capture the three commands above and save them as `docs/screenshots/demo-visa.png`, `demo-mrs.png`, and `demo-s75.png` — see [`docs/screenshots/README.md`](docs/screenshots/README.md). Uncomment the image lines in this section once the files exist.
+
+<!-- ![Visa chargeback demo](docs/screenshots/demo-visa.png) -->
+<!-- ![PSR MRS demo](docs/screenshots/demo-mrs.png) -->
+<!-- ![Section 75 demo](docs/screenshots/demo-s75.png) -->
+
 ## How to run
 
 ```bash
@@ -37,6 +43,11 @@ uv run python -m src.cli diag        # six partner checks (LangSmith row = API r
 uv run python -m src.cli ask "I paid £80 for headphones at a shop. They never arrived."
 # or: `uv run dr ask "..."` after install
 ```
+
+**Optional flags**
+
+- **`--export`** — uploads the drafted letter to **S3** (`S3_BUCKET`, `S3_REGION`) and prints a **24h presigned** GET URL (second meaningful AWS integration).
+- **`--voice`** — reads the letter via **ElevenLabs** (`uv sync --extra voice`, plus `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` in `.env`).
 
 `pytest -q` needs live keys (full graph through Bedrock). If LangSmith run uploads return 403, tracing can be turned off with `LANGSMITH_TRACING=false` in `.env` until org permissions are fixed; the CLI lowers LangSmith log noise either way.
 
@@ -57,8 +68,8 @@ See [`PARTNERS.md`](PARTNERS.md) for the explicit partner-by-partner integration
 | LangGraph | orchestration of the 5-node graph |
 | LangSmith | end-to-end tracing |
 | Fireworks AI | sub-second classifier (`FIREWORKS_MODEL`, JSON mode) |
-| ElevenLabs *(stretch)* | voice readout of the drafted letter for accessibility |
-| AWS S3 *(stretch)* | letter export as Markdown via presigned URL |
+| ElevenLabs *(stretch)* | `dr ask --voice` — letter readout (`uv sync --extra voice`) |
+| AWS S3 *(stretch)* | `dr ask --export` — Markdown letter + 24h presigned URL |
 | Replit *(stretch)* | public demo URL |
 
 ## Disclaimer

@@ -186,7 +186,7 @@ def route_panel(classification: dict, params: dict) -> Panel:
     line1 = Text.assemble(
         badge,
         Text("  "),
-        Text(f"corpus=", style=MUTED),
+        Text("corpus=", style=MUTED),
         Text(params.get("route", "?"), style=f"bold {INK}"),
         Text("  k=", style=MUTED),
         Text(str(params.get("k", "?")), style=f"bold {INK}"),
@@ -246,6 +246,18 @@ def letter_panel(letter: str) -> Panel:
         border_style=GOLD,
         box=ROUNDED,
         padding=(1, 2),
+    )
+
+
+def s3_export_panel(presigned_url: str) -> Panel:
+    """Presigned GET URL for a letter uploaded as Markdown (stretch: AWS S3)."""
+    body = Text(presigned_url, style=f"underline {MUTED}", overflow="fold")
+    return Panel(
+        body,
+        title=f"[{GOLD}]Letter export — S3 (24h presigned URL)[/{GOLD}]",
+        border_style=GOLD,
+        box=ROUNDED,
+        padding=(0, 1),
     )
 
 

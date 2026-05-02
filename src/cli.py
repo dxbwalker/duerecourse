@@ -98,7 +98,13 @@ def diag() -> None:
 @main.command()
 @click.argument("scenario", nargs=-1, required=True)
 @click.option("--voice", is_flag=True, help="Read the letter aloud (ElevenLabs, stretch).")
-def ask(scenario: tuple[str, ...], voice: bool) -> None:
+@click.option(
+    "--export",
+    "export_letter",
+    is_flag=True,
+    help="Upload the letter to S3 and print a 24h presigned URL (needs S3_BUCKET in .env).",
+)
+def ask(scenario: tuple[str, ...], voice: bool, export_letter: bool) -> None:
     """Process a plain-English dispute scenario through the full graph."""
     _setup_langsmith()
 
@@ -152,6 +158,19 @@ def ask(scenario: tuple[str, ...], voice: bool) -> None:
         console.print(ui.citations_panel(final_state.get("retrieved", [])))
         console.print()
         console.print(ui.letter_panel(final_state.get("letter", "")))
+        if export_letter:
+            try:
+                from src.export import export_letter_to_s3
+
+                cid = str(final_state.get("case_id") or case_id)
+                letter = final_state.get("letter") or ""
+                url = export_letter_to_s3(cid, letter)
+                console.print()
+                console.print(ui.s3_export_panel(url))
+            except Exception as exc:  # noqa: BLE001
+                console.print()
+                console.print(f"[{ui.WARN}]S3 export: {exc}[/{ui.WARN}]")
+        console.print()
         console.print(ui.footer(case_id=final_state.get("case_id")))
 
     # Stretch — voice readout

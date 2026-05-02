@@ -20,7 +20,8 @@ uv run python -m src.cli diag     # all green
 ### [0:05 — 0:20] Scenario 1 — Visa chargeback (goods not received)
 
 ```bash
-$ python -m src.cli ask "I paid £80 for headphones at a shop. They never arrived."
+$ uv run python -m src.cli ask "I paid £80 for headphones at a shop. They never arrived."
+# Optional: same command with `--export` (S3 presigned URL) or `--voice` (ElevenLabs).
 ```
 
 What the judges see:
