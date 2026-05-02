@@ -29,16 +29,20 @@ See [`DEMO.md`](DEMO.md) for the 60-second walkthrough. Three back-to-back scena
 
 ```bash
 uv sync
+uv sync --extra dev   # optional: pytest + ruff
 cp .env.example .env  # fill the keys
-python scripts/apply_index.py
-python scripts/seed_corpus.py
-python -m src.cli diag       # prove every partner is alive
-python -m src.cli ask "I paid £80 for headphones. They never arrived."
+uv run python scripts/apply_index.py   # creates corpus_chunks + vector index if needed
+uv run python scripts/seed_corpus.py
+uv run python -m src.cli diag        # six partner checks (LangSmith row = API reachability)
+uv run python -m src.cli ask "I paid £80 for headphones at a shop. They never arrived."
+# or: `uv run dr ask "..."` after install
 ```
+
+`pytest -q` needs live keys (full graph through Bedrock). If LangSmith run uploads return 403, tracing can be turned off with `LANGSMITH_TRACING=false` in `.env` until org permissions are fixed; the CLI lowers LangSmith log noise either way.
 
 ## Architecture in 6 sentences
 
-A user's free-text scenario enters a 5-node LangGraph: classify, select_route, retrieve, draft, persist. Classification runs on Fireworks AI (Llama 3.1 8B Instruct) for sub-second routing. Retrieval is MongoDB Atlas Vector Search filtered by `route`, with Voyage AI embeddings; reranking decisions vary by route. Drafting runs on AWS Bedrock (Claude on Bedrock) so the highest-stakes step lives in our regulated cloud. The case, the trace, and the drafted letter persist to MongoDB. LangSmith captures the full trace for auditability.
+A user's free-text scenario enters a 5-node LangGraph: classify, select_route, retrieve, draft, persist. Classification runs on Fireworks AI (default in `.env.example`: Llama 3.1 8B Instruct; use any **serverless chat** model your Fireworks account exposes — see `FIREWORKS_MODEL`). Retrieval is MongoDB Atlas Vector Search filtered by `route`, with Voyage AI embeddings; reranking decisions vary by route. Drafting runs on AWS Bedrock (Claude on Bedrock) so the highest-stakes step lives in our regulated cloud. The case, the trace, and the drafted letter persist to MongoDB. LangSmith captures traces when `LANGSMITH_TRACING=true` and the key has upload access.
 
 ## Partner stack
 
@@ -52,7 +56,7 @@ See [`PARTNERS.md`](PARTNERS.md) for the explicit partner-by-partner integration
 | Voyage AI | embeddings (voyage-3, 1024d) |
 | LangGraph | orchestration of the 5-node graph |
 | LangSmith | end-to-end tracing |
-| Fireworks AI | sub-second classifier (Llama 3.1 8B Instruct) |
+| Fireworks AI | sub-second classifier (`FIREWORKS_MODEL`, JSON mode) |
 | ElevenLabs *(stretch)* | voice readout of the drafted letter for accessibility |
 | AWS S3 *(stretch)* | letter export as Markdown via presigned URL |
 | Replit *(stretch)* | public demo URL |

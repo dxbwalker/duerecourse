@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 import uuid
@@ -12,6 +13,14 @@ from rich.console import Console
 from src import ui
 
 console = Console()
+
+# LangSmith multipart 403s are noisy during demos while tracing stays on; keep logs usable.
+for _logger_name in (
+    "langsmith",
+    "langsmith.client",
+    "langchain_core.tracers.langchain",
+):
+    logging.getLogger(_logger_name).setLevel(logging.ERROR)
 
 
 def _setup_langsmith() -> None:

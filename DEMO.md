@@ -5,9 +5,9 @@
 ```bash
 uv sync
 cp .env.example .env       # all keys filled
-python scripts/apply_index.py
-python scripts/seed_corpus.py
-python -m src.cli diag     # all green
+uv run python scripts/apply_index.py
+uv run python scripts/seed_corpus.py
+uv run python -m src.cli diag     # all green
 ```
 
 ## On screen
